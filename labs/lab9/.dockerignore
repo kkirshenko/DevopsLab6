@@ -1,0 +1,6 @@
+.git
+*.md
+tmp/
+*.log
+Dockerfile
+Dockerfile.naive
