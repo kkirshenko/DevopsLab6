@@ -16,14 +16,15 @@ services:
     restart: unless-stopped
 
   app:
-    build: .
+    build:
+      context: ../..
+      dockerfile: labs/lab10/Dockerfile
     environment:
       DB_HOST: db
       DB_PORT: 5432
       DB_USER: ${POSTGRES_USER:-postgres}
       DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       DB_NAME: ${POSTGRES_DB:-restaurants}
-      APP_PORT: 8080
     depends_on:
       db:
         condition: service_healthy
