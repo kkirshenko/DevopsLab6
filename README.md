@@ -1,4 +1,4 @@
-# DevopsLab6 — лабораторные работы 6 и 7
+# DevopsLab6 — лабораторные работы 6,7,8,9 и 10
 
 [![CI](https://github.com/kkirshenko/DevopsLab6/actions/workflows/ci.yml/badge.svg)](https://github.com/kkirshenko/DevopsLab6/actions/workflows/ci.yml)
 
