@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	httptransport "github.com/go-kit/kit/transport/http"
 	"github.com/kkirshenko/DevopsLab6/internal/restaurant"
@@ -17,14 +18,33 @@ import (
 )
 
 func main() {
-	repo := restaurant.NewMemoryRepository()
+	var repo restaurant.Repository
+	var closeRepo func()
+	if os.Getenv("DB_HOST") != "" {
+		pg, err := restaurant.NewPostgresRepository()
+		if err != nil { log.Fatalf("connect PostgreSQL: %v", err) }
+		repo = pg
+		closeRepo = func() { _ = pg.Close() }
+	} else {
+		repo = restaurant.NewMemoryRepository()
+		closeRepo = func() {}
+	}
+	defer closeRepo()
+
 	svc := restaurant.NewService(repo)
 	eps := transport.MakeEndpoints(svc)
 
 	mux := http.NewServeMux()
+	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+		if checker, ok := repo.(interface{ Ping(context.Context) error }); ok {
+			if err := checker.Ping(r.Context()); err != nil { http.Error(w, "database unavailable", http.StatusServiceUnavailable); return }
+		}
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("ok"))
+	})
 	mux.Handle("/restaurants", httptransport.NewServer(eps.Create, transport.DecodeCreateRequest, transport.EncodeResponse))
 	mux.Handle("/restaurants/", httptransport.NewServer(eps.Router, transport.DecodePathRequest, transport.EncodeResponse))
-	httpServer := &http.Server{Addr: ":8080", Handler: mux}
+	httpServer := &http.Server{Addr: ":8080", Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 
 	grpcServer := grpc.NewServer()
 	transport.RegisterRestaurantServer(grpcServer, transport.NewGRPCServer(eps))
@@ -44,7 +64,9 @@ func main() {
 	select {
 	case sig := <-stop:
 		log.Printf("shutdown: %s", sig)
-		_ = httpServer.Shutdown(context.Background())
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_ = httpServer.Shutdown(ctx)
 		grpcServer.GracefulStop()
 	case err := <-errCh:
 		if err != nil && err != http.ErrServerClosed { log.Fatal(err) }
