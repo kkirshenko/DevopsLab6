@@ -9,7 +9,6 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -111,4 +110,3 @@ func logging(next http.Handler) http.Handler {
 	})
 }
 func env(k, fallback string) string { if v:=os.Getenv(k); v!="" { return v }; return fallback }
-var _ = strconv.IntSize
