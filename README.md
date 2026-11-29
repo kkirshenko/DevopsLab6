@@ -1,6 +1,7 @@
 # DevopsLab6 — лабораторные работы 6,7,8,9 и 10
 
 [![CI](https://github.com/kkirshenko/DevopsLab6/actions/workflows/ci.yml/badge.svg)](https://github.com/kkirshenko/DevopsLab6/actions/workflows/ci.yml)
+[![Docker](https://github.com/kkirshenko/DevopsLab6/actions/workflows/docker.yml/badge.svg)](https://github.com/kkirshenko/DevopsLab6/actions/workflows/docker.yml)
 
 Реализация варианта 5: REST/gRPC-сервис управления ресторанами на Go.
 
