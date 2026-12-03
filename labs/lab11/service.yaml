@@ -1,0 +1,15 @@
+# Base Service for task 2 (ClusterIP).
+# The individual variant-5 task changes it to NodePort using service-nodeport.yaml.
+apiVersion: v1
+kind: Service
+metadata:
+  name: restaurant-service
+spec:
+  type: ClusterIP
+  selector:
+    app: restaurant-service
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
