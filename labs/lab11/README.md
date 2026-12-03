@@ -31,7 +31,7 @@ kind version
 
 ```powershell
 docker build -t restaurant-service:1.0.0 -f Dockerfile .
-kind create cluster --name devops-lab --config labs/lab11/kind-config.yaml
+kind create cluster --name devops-lab11 --config labs/lab11/kind-config.yaml
 kubectl cluster-info
 kubectl get nodes -o wide
 ```
@@ -43,13 +43,13 @@ kubectl get nodes -o wide
 ## 2. Загрузка образа в kind
 
 ```powershell
-kind load docker-image restaurant-service:1.0.0 --name devops-lab
+kind load docker-image restaurant-service:1.0.0 --name devops-lab11
 ```
 
 Проверить, что образ загружен, можно командой:
 
 ```powershell
-docker exec devops-lab-control-plane crictl images
+docker exec devops-lab11-control-plane crictl images
 ```
 
 ## 3. Deployment: две реплики и probes
@@ -111,7 +111,7 @@ Deployment создаёт дополнительные Pod при увеличе
 
 ```powershell
 docker build -t restaurant-service:1.1.0 -f Dockerfile .
-kind load docker-image restaurant-service:1.1.0 --name devops-lab
+kind load docker-image restaurant-service:1.1.0 --name devops-lab11
 kubectl set image deployment/restaurant-service app=restaurant-service:1.1.0
 kubectl rollout status deployment/restaurant-service
 kubectl get pods
@@ -209,7 +209,7 @@ kubectl get service restaurant-service -o yaml
 kubectl delete -f labs/lab11/service-nodeport.yaml
 kubectl delete -f labs/lab11/service.yaml --ignore-not-found
 kubectl delete -f labs/lab11/deployment.yaml
-kind delete cluster --name devops-lab
+kind delete cluster --name devops-lab11
 ```
 
 Удаление кластера kind удалит все учебные Kubernetes-ресурсы внутри него.
